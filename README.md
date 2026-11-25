@@ -31,4 +31,11 @@ Client-facing scoping questionnaire for Signal Theory website projects. Built wi
 
 ## How the tier is recommended
 
-The rules live in `lib/tier.js`. The tier comes from creative output and from whether the site works like software. Site size never changes the tier and shows up as a scoping flag instead.
+The rules live in `lib/areas.js`, `lib/tier.js` and `lib/addons.js`.
+
+- Four areas are scored from the answers: creative, discovery, build, and content and care. Each lands on a level from 1 to 3.
+- Creative sets the floor. The tier moves up one level when at least two of the other areas point higher.
+- Accounts, logins, permissions or an online store make it Tier 4.
+- Page count never changes the tier. Needs that sit above the final tier show on the summary as add-ons.
+
+The point values and thresholds in `lib/areas.js` are starting points to tune against real projects.

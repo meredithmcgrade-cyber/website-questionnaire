@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { SECTIONS, visibleQuestions, numberMap, formatAnswer } from '../../../lib/questions';
-import { recommend, TIERS } from '../../../lib/tier';
+import { recommend } from '../../../lib/tier';
 import { getSubmission } from '../../../lib/store';
 import PrintButton from './print-button';
 
@@ -49,14 +49,37 @@ export default async function Summary({ params }) {
               <li key={x}>{x}</li>
             ))}
           </ul>
-          {rec.tier === 4 && (
-            <div className="sub">
-              <p className="eyebrow">Creative level within the platform</p>
-              <p style={{ marginTop: 6 }}>
-                Their design answers match {TIERS[rec.creative].name}. {TIERS[rec.creative].summary}
-              </p>
-            </div>
-          )}
+        </section>
+
+        <section className="card" aria-labelledby="why">
+          <h3 id="why">Why this tier</h3>
+          <ul className="list">
+            {rec.reasons.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <ul className="areas">
+            {rec.areas.map((x) => (
+              <li key={x.key} className={x.level > rec.creative && x.key !== 'creative' ? 'higher' : undefined}>
+                <div className="area-head">
+                  <div>
+                    <strong>{x.name}</strong>
+                    <span className="meta">{x.measures}</span>
+                  </div>
+                  <span className={`level level-t${x.level}`}>Tier {x.level}</span>
+                </div>
+                <ul>
+                  {x.reasons.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+          <p className="meta" style={{ marginTop: 14, fontSize: '0.92rem' }}>
+            Creative sets the floor. The tier moves up one level when at least two other areas point higher. Accounts, logins or a store make it Tier 4. Page
+            count never changes the tier. This is a starting point for the team to confirm.
+          </p>
         </section>
 
         <section className="card" aria-labelledby="addons">
@@ -106,36 +129,18 @@ export default async function Summary({ params }) {
           )}
         </section>
 
-        <div className="cols">
-          <section className="card" aria-labelledby="why">
-            <h3 id="why">Why this tier</h3>
-            {rec.reasons.length ? (
-              <ul className="list">
-                {rec.reasons.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            ) : (
-              <p style={{ marginTop: 12 }}>Their answers point to a simple, proven approach.</p>
-            )}
-            <p className="meta" style={{ marginTop: 14, fontSize: '0.92rem' }}>
-              The tier is based on creative output and on whether the site works like software. Site size does not change it. This is a starting point for the
-              team to confirm.
-            </p>
-          </section>
-          <section className="card" aria-labelledby="scope">
-            <h3 id="scope">Things to scope</h3>
-            {rec.flags.length ? (
-              <ul className="list">
-                {rec.flags.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            ) : (
-              <p style={{ marginTop: 12 }}>Nothing unusual came up.</p>
-            )}
-          </section>
-        </div>
+        <section className="card" aria-labelledby="scope">
+          <h3 id="scope">Things to scope</h3>
+          {rec.flags.length ? (
+            <ul className="list">
+              {rec.flags.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          ) : (
+            <p style={{ marginTop: 12 }}>Nothing unusual came up.</p>
+          )}
+        </section>
 
         <h2 style={{ margin: '20px 0 8px' }}>What they told us</h2>
         <p className="meta" style={{ marginBottom: 20 }}>
