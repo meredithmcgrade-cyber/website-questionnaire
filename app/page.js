@@ -21,13 +21,18 @@ export default function Questionnaire() {
   const [sendError, setSendError] = useState('');
   const [done, setDone] = useState(false);
   const [hp, setHp] = useState('');
+  const [restored, setRestored] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const headingRef = useRef(null);
 
   // Restore saved progress so a client can stop and come back.
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && typeof saved === 'object') setState({ ...emptyState, ...saved });
+      if (saved && typeof saved === 'object') {
+        setState({ ...emptyState, ...saved });
+        if (saved.step > 0 || Object.keys(saved.answers || {}).length > 0) setRestored(true);
+      }
     } catch {}
     setLoaded(true);
   }, []);
@@ -88,6 +93,18 @@ export default function Questionnaire() {
     if (validate()) goTo(step + 1);
   };
 
+  const startOver = () => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    setState(emptyState);
+    setErrors({});
+    setSendError('');
+    setRestored(false);
+    setConfirmReset(false);
+    window.scrollTo(0, 0);
+  };
+
   const submit = async () => {
     setSending(true);
     setSendError('');
@@ -139,9 +156,39 @@ export default function Questionnaire() {
             <Done contact={contact} answers={answers} notes={notes} numbers={numbers} closingNote={state.closingNote} />
           ) : (
             <>
+              {restored && (
+                <div className="notice" role="status">
+                  {confirmReset ? (
+                    <>
+                      <span>Clear all your answers and start again?</span>
+                      <span className="notice-actions">
+                        <button type="button" className="link" onClick={startOver}>
+                          Clear answers
+                        </button>
+                        <button type="button" className="link" onClick={() => setConfirmReset(false)}>
+                          Keep them
+                        </button>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Welcome back. Your answers were saved on this device.</span>
+                      <span className="notice-actions">
+                        <button type="button" className="link" onClick={() => setConfirmReset(true)}>
+                          Start over
+                        </button>
+                        <button type="button" className="link" onClick={() => setRestored(false)}>
+                          Dismiss
+                        </button>
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
+
               {errorCount > 0 && (
                 <div className="alert" role="alert">
-                  {errorCount === 1 ? 'One answer is missing.' : `${errorCount} answers are missing.`} They are marked below.
+                  {errorCount === 1 ? 'One answer is missing. It is marked below.' : `${errorCount} answers are missing. They are marked below.`}
                 </div>
               )}
 
@@ -155,16 +202,14 @@ export default function Questionnaire() {
                       you can add a note to any question.
                     </p>
                   </div>
-                  <div className="card">
-                    <div className="fields">
-                      <Field id="name" label="Your name" value={contact.name} onChange={(v) => setContact('name', v)} error={errors.name} autoComplete="name" />
-                      <Field id="role" label="Your role" optional value={contact.role} onChange={(v) => setContact('role', v)} autoComplete="organization-title" />
-                      <Field id="company" label="Company or brand" value={contact.company} onChange={(v) => setContact('company', v)} error={errors.company} autoComplete="organization" />
-                      <Field id="email" type="email" label="Email" value={contact.email} onChange={(v) => setContact('email', v)} error={errors.email} autoComplete="email" inputMode="email" />
-                      <div className="hp" aria-hidden="true">
-                        <label htmlFor="website">Website</label>
-                        <input id="website" type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
-                      </div>
+                  <div className="fields">
+                    <Field id="name" label="Your name" value={contact.name} onChange={(v) => setContact('name', v)} error={errors.name} autoComplete="name" />
+                    <Field id="role" label="Your role" optional value={contact.role} onChange={(v) => setContact('role', v)} autoComplete="organization-title" />
+                    <Field id="company" label="Company or brand" value={contact.company} onChange={(v) => setContact('company', v)} error={errors.company} autoComplete="organization" />
+                    <Field id="email" type="email" label="Email" value={contact.email} onChange={(v) => setContact('email', v)} error={errors.email} autoComplete="email" inputMode="email" />
+                    <div className="hp" aria-hidden="true">
+                      <label htmlFor="website">Website</label>
+                      <input id="website" type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
                     </div>
                   </div>
                 </>
@@ -173,9 +218,6 @@ export default function Questionnaire() {
               {section && (
                 <>
                   <div className="section-head">
-                    <p className="eyebrow">
-                      Part {step} of {SECTIONS.length}
-                    </p>
                     <h2 ref={headingRef} tabIndex={-1}>{section.title}</h2>
                     <p>{section.intro}</p>
                   </div>
@@ -197,7 +239,6 @@ export default function Questionnaire() {
               {step === REVIEW && (
                 <>
                   <div className="section-head">
-                    <p className="eyebrow">Review</p>
                     <h2 ref={headingRef} tabIndex={-1}>Check your answers</h2>
                     <p>Change anything you like, then send it to us.</p>
                   </div>
@@ -311,6 +352,12 @@ function Question({ q, number, value, note, error, onChange, onNote }) {
         </p>
       )}
 
+      {error && (
+        <p className="q-error" id={`${q.id}-error`}>
+          {error}
+        </p>
+      )}
+
       {isChoice && (
         <div className="options">
           {q.options.map((opt) => {
@@ -342,12 +389,6 @@ function Question({ q, number, value, note, error, onChange, onNote }) {
       )}
       {q.type === 'text' && (
         <input id={q.id} type="text" style={{ marginTop: 14 }} value={value || ''} placeholder={q.placeholder} onChange={(e) => onChange(e.target.value)} aria-describedby={describedBy} />
-      )}
-
-      {error && (
-        <p className="q-error" id={`${q.id}-error`}>
-          {error}
-        </p>
       )}
 
       {isChoice &&
