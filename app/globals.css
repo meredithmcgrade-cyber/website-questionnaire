@@ -48,6 +48,7 @@
   --space-12: 48px;
   --space-16: 64px;
   --radius-sm: 4px;
+  --radius-panel: 24px;
   --radius-full: 999px;
   --size-control: 48px;
   --size-button: 60px;
@@ -60,6 +61,11 @@
 
 /* color, light. Used for print. */
 @media print {
+  .column.panel {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
   :root {
     --color-bg-page: var(--oatmeal);
     --color-bg-surface: var(--cotton);
@@ -236,31 +242,60 @@ a {
   flex: 1;
 }
 @media (min-width: 900px) {
+  .app {
+    padding-bottom: var(--space-16);
+  }
   .topbar,
   .topbar.signed-in {
     justify-content: space-between;
-    padding: var(--space-12) var(--space-12) 0;
+    padding: var(--space-12);
   }
   .column {
     max-width: 624px;
     margin: 0 auto;
-    padding-bottom: var(--space-16);
+    padding-top: 0;
   }
   .column.wide {
     max-width: 944px;
   }
-  .column.table {
-    max-width: 1184px;
+  /* On desktop the form sits in a glass panel, as in the Figma file. */
+  .column.panel {
+    flex: none;
+    max-width: 560px;
+    padding: var(--space-8);
+    border: 1px solid rgba(250, 248, 245, 0.12);
+    border-radius: var(--radius-panel);
+    background: rgba(250, 248, 245, 0.035);
+    -webkit-backdrop-filter: blur(13px) saturate(1.25);
+    backdrop-filter: blur(13px) saturate(1.25);
+    box-shadow:
+      inset 1px 1px 0 rgba(250, 248, 245, 0.2),
+      inset -1px -1px 0 rgba(250, 248, 245, 0.05),
+      0 12px 40px rgba(0, 0, 0, 0.22);
+  }
+  .column.panel.wide {
+    max-width: 880px;
+  }
+  .column.panel.table {
+    max-width: 1120px;
+  }
+  .column.panel.question {
+    min-height: 587px;
   }
   .footer {
-    margin-top: 0;
     padding-top: 0;
+  }
+  .column:not(.panel) > .footer {
+    margin-top: 0;
     max-width: 326px;
   }
-  .footer .center {
-    text-align: left;
-  }
   .stack-16 { gap: var(--space-16); }
+}
+@media (max-width: 899px) {
+  /* On a phone the progress line sits with the logo, 64px above the question. */
+  .column > .progress {
+    margin-bottom: var(--space-8);
+  }
 }
 
 /* button */
@@ -286,9 +321,13 @@ a {
 .btn-primary {
   background: var(--color-bg-action);
   color: var(--color-text-on-action);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.25),
+    inset 0 4px 2px rgba(255, 255, 255, 0.17);
 }
 .btn-primary:hover {
   background: var(--color-bg-action-hover);
+  box-shadow: none;
 }
 .btn-primary:focus-visible {
   outline: 2px solid var(--color-border-strong);
@@ -497,7 +536,7 @@ a:focus-visible {
   color: var(--color-text-on-surface);
 }
 .surface.padded {
-  padding: var(--space-4);
+  padding: var(--space-6) var(--space-4);
 }
 .surface .secondary {
   color: var(--color-text-on-surface-secondary);
@@ -554,6 +593,12 @@ a:focus-visible {
   }
   .surface.padded {
     padding: var(--space-6);
+  }
+  .notice {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
   }
   .row {
     gap: var(--space-6);

@@ -26,9 +26,9 @@ const NEXT_STEPS_BEFORE = [
 ];
 const NEXT_STEPS_AFTER = ['We review your answers as a team.', 'We email you to set up a call.', 'We bring a recommended approach to that call.'];
 
-function Steps({ items }) {
+function Steps({ items, gap = 2 }) {
   return (
-    <div className="stack-2">
+    <div className={`stack-${gap}`}>
       <p className="label">What happens next</p>
       <ol className="steps">
         {items.map((text, i) => (
@@ -232,12 +232,11 @@ export default function Questionnaire() {
           </h1>
           <p>Your answers help us recommend the right approach before we talk.</p>
         </div>
-        <Steps items={NEXT_STEPS_BEFORE} />
+        <Steps items={NEXT_STEPS_BEFORE} gap={4} />
         <div className="footer">
           <button type="button" className="btn btn-primary" onClick={() => go({ view: 'question', index: 0 })}>
             Start
           </button>
-          <p className="small secondary center">No account needed. Your progress saves on this device.</p>
         </div>
       </>
     );
@@ -514,7 +513,7 @@ export default function Questionnaire() {
       <header className="topbar">
         <Logo />
       </header>
-      <main className="column">{loaded ? body : null}</main>
+      <main className={`column panel${view === 'question' ? ' question' : ''}${view === 'review' ? ' wide' : ''}`}>{loaded ? body : null}</main>
     </div>
   );
 }
