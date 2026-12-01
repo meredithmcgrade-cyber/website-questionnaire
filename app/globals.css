@@ -62,9 +62,10 @@
 /* color, light. Used for print. */
 @media print {
   .column.panel {
-    border: 0;
-    background: none;
     box-shadow: none;
+  }
+  .column.panel::before {
+    display: none;
   }
   :root {
     --color-bg-page: var(--oatmeal);
@@ -260,18 +261,44 @@ a {
   }
   /* On desktop the form sits in a glass panel, as in the Figma file. */
   .column.panel {
+    position: relative;
     flex: none;
     max-width: 560px;
     padding: var(--space-8);
-    border: 1px solid rgba(250, 248, 245, 0.12);
     border-radius: var(--radius-panel);
-    background: rgba(250, 248, 245, 0.035);
-    -webkit-backdrop-filter: blur(13px) saturate(1.25);
-    backdrop-filter: blur(13px) saturate(1.25);
+    /* Frosted, with no tint: the page shows through as it does in Figma. */
+    -webkit-backdrop-filter: blur(13px);
+    backdrop-filter: blur(13px);
+    /* Depth: the glass darkens slightly toward its edges and lifts at the lit corner. */
     box-shadow:
-      inset 1px 1px 0 rgba(250, 248, 245, 0.2),
-      inset -1px -1px 0 rgba(250, 248, 245, 0.05),
-      0 12px 40px rgba(0, 0, 0, 0.22);
+      inset 0 0 28px rgba(0, 0, 0, 0.2),
+      inset 10px 10px 28px -18px rgba(250, 248, 245, 0.28),
+      inset -10px -10px 28px -20px rgba(250, 248, 245, 0.16);
+  }
+  /* Rim light from the top left (315 degrees), picked up again at the bottom right. */
+  .column.panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgba(250, 248, 245, 0.62) 0%,
+      rgba(250, 248, 245, 0.2) 14%,
+      rgba(250, 248, 245, 0.05) 38%,
+      rgba(250, 248, 245, 0.04) 62%,
+      rgba(250, 248, 245, 0.16) 86%,
+      rgba(250, 248, 245, 0.46) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
   }
   .column.panel.wide {
     max-width: 880px;
