@@ -67,6 +67,7 @@ export default function Questionnaire() {
   const [sendError, setSendError] = useState('');
   const [answersId, setAnswersId] = useState('');
   const [hp, setHp] = useState('');
+  const [direction, setDirection] = useState('forward');
   const headingRef = useRef(null);
   const first = useRef(true);
 
@@ -148,12 +149,14 @@ export default function Questionnaire() {
       setError(q.type === 'single' ? 'Choose an option to continue.' : q.type === 'multi' ? 'Choose at least one option to continue.' : 'Enter an answer to continue.');
       return;
     }
+    setDirection('forward');
     if (editing || index >= flat.length - 1) {
       setEditing(false);
       go({ view: 'review' });
     } else go({ index: index + 1 });
   };
   const back = () => {
+    setDirection('back');
     if (editing) {
       setEditing(false);
       go({ view: 'review' });
@@ -234,7 +237,10 @@ export default function Questionnaire() {
         </div>
         <Steps items={NEXT_STEPS_BEFORE} gap={4} />
         <div className="footer">
-          <button type="button" className="btn btn-primary" onClick={() => go({ view: 'question', index: 0 })}>
+          <button type="button" className="btn btn-primary" onClick={() => {
+            setDirection('forward');
+            go({ view: 'question', index: 0 });
+          }}>
             Start
           </button>
         </div>
@@ -274,7 +280,8 @@ export default function Questionnaire() {
     body = (
       <>
         <Progress step={step} label={section.title} />
-        <div className="stack-6">
+        {/* Keyed by question so each one slides in: from the right going forward, from the left going back. */}
+        <div className={`stack-6 slide-${direction}`} key={q.id}>
           <div className="stack-2">
             <h1 className="t-h2" id={`${q.id}-label`} ref={headingRef} tabIndex={-1}>
               {q.text}
