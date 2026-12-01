@@ -20,7 +20,7 @@ export default async function Answers({ params }) {
       <header className="topbar">
         <Logo />
       </header>
-      <main className="column wide">
+      <main className="column wide panel">
         <div className="stack-2">
           <h1 className="t-title">Your answers</h1>
           <p>

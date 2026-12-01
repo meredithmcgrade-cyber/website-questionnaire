@@ -23,7 +23,7 @@ export default async function Team({ searchParams }) {
         <header className="topbar">
           <Logo />
         </header>
-        <main className="column">
+        <main className="column panel">
           <div className="stack-3">
             <h1 className="t-title">Sign in</h1>
             <p>For Signal Theory staff.</p>
@@ -63,7 +63,7 @@ export default async function Team({ searchParams }) {
       <header className="topbar">
         <Logo />
       </header>
-      <main className="column table">
+      <main className="column table panel">
         <div className="stack-2">
           <h1 className="t-title">Responses</h1>
           <p className={count ? 'secondary' : undefined} style={{ maxWidth: 560 }}>
