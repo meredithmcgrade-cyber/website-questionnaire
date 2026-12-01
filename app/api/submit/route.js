@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
 import { ALL_QUESTIONS, SECTIONS, visibleQuestions, isAnswered } from '../../../lib/questions';
-import { saveSubmission } from '../../../lib/store';
+import { saveSubmission, saveAnswersPointer } from '../../../lib/store';
 
 export const runtime = 'nodejs';
 
@@ -27,7 +27,7 @@ export async function POST(request) {
     role: clip(body.contact?.role, 120),
   };
   if (!contact.name || !contact.company || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) {
-    return NextResponse.json({ error: 'Please add your name, company and a valid email.' }, { status: 400 });
+    return NextResponse.json({ error: 'Add your name, company and a valid email address.' }, { status: 400 });
   }
 
   // Keep only known questions and valid option values.
@@ -57,8 +57,10 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Some required questions are not answered.' }, { status: 400 });
   }
 
+  const answersId = randomUUID();
   const record = {
     id: randomUUID(),
+    answersId,
     createdAt: new Date().toISOString(),
     contact,
     answers,
@@ -68,11 +70,12 @@ export async function POST(request) {
 
   try {
     await saveSubmission(record);
+    await saveAnswersPointer(answersId, record.id);
   } catch (e) {
     console.error('Save failed', e);
-    return NextResponse.json({ error: 'We could not save your answers. Please try again.' }, { status: 500 });
+    return NextResponse.json({ error: "We couldn't send your answers. Try again." }, { status: 500 });
   }
 
-  // The summary link is not returned to the client. The team opens it from the team page.
-  return NextResponse.json({ ok: true });
+  // The team summary link is never returned to the client. They get the ID of their own read-only answers page.
+  return NextResponse.json({ ok: true, answersId });
 }
